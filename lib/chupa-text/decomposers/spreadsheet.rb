@@ -38,7 +38,6 @@ module ChupaText
             text_data = TextData.new(body, source_data: data)
             text_data["name"] = sheet_name
             text_data["digest"] = Digest::SHA1.hexdigest(body)
-            text_data["size"] = body.bytesize
             text_data["first-row"] = sheet.first_row
             text_data["last-row"] = sheet.last_row
             text_data["first-column"] = sheet.first_column && sheet.first_column_as_letter

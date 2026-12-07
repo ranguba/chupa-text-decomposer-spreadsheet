@@ -5,16 +5,20 @@ class TestSpreadsheet < Test::Unit::TestCase
     @decomposer = ChupaText::Decomposers::Spreadsheet.new({})
   end
 
-  sub_test_case("decompose") do
-    def decompose(fixture_name)
-      path = Pathname(fixture_path(fixture_name))
-      data = ChupaText::InputData.new(path)
+  def decompose(fixture_name)
+    path = Pathname(fixture_path(fixture_name))
+    data = ChupaText::InputData.new(path)
 
-      decomposed = []
-      @decomposer.decompose(data) do |decomposed_data|
-        decomposed << decomposed_data
-      end
-      decomposed.collect(&:body)
+    decomposed = []
+    @decomposer.decompose(data) do |decomposed_data|
+      decomposed << decomposed_data
+    end
+    decomposed
+  end
+
+  sub_test_case("decompose.body") do
+    def decompose_body(fixture_name)
+      decompose(fixture_name).collect(&:body)
     end
 
     def test_ods
@@ -28,7 +32,7 @@ Sheet2 - A2\tSheet2 - B2
 Sheet3 - A1\tSheet3 - B1
 Sheet3 - A2\tSheet3 - B2
       SHEET3
-                   decompose("ods/multi-sheets.ods"))
+                   decompose_body("ods/multi-sheets.ods"))
     end
 
     def test_xls
@@ -42,12 +46,12 @@ Sheet2 - A2\tSheet2 - B2
 Sheet3 - A1\tSheet3 - B1
 Sheet3 - A2\tSheet3 - B2
       SHEET3
-                   decompose("xls/multi-sheets.xls"))
+                   decompose_body("xls/multi-sheets.xls"))
     end
 
     def test_xls_broken
       log = capture_log do
-        assert_equal([], decompose("xls/broken.xls"))
+        assert_equal([], decompose_body("xls/broken.xls"))
       end
       assert_equal([
                      [
@@ -70,7 +74,44 @@ Sheet2 - A2\tSheet2 - B2
 Sheet3 - A1\tSheet3 - B1
 Sheet3 - A2\tSheet3 - B2
       SHEET3
-                   decompose("xlsx/multi-sheets.xlsx"))
+                   decompose_body("xlsx/multi-sheets.xlsx"))
     end
+  end
+
+  def test_size
+    assert_equal([48, 48, 48],
+                 decompose("xlsx/multi-sheets.xlsx").collect(&:size))
+  end
+
+  def test_attributes
+    assert_equal([
+                   {
+                     name: "Sheet1",
+                     digest: "19dc7b308ba1566f47b1290ee5c382db9ac6086c",
+                     "first-row": 1,
+                     "last-row": 2,
+                     "first-column": "A",
+                     "last-column": "B",
+                   },
+                   {
+                     name: "Sheet2",
+                     digest: "b8bf9a69b83efb75bcf3ed928f43fd33063db06e",
+                     "first-row": 1,
+                     "last-row": 2,
+                     "first-column": "A",
+                     "last-column": "B",
+                   },
+                   {
+                     name: "Sheet3",
+                     digest: "13b14f0fdd772455664e0a5020fd16cac9fbeac4",
+                     "first-row": 1,
+                     "last-row": 2,
+                     "first-column": "A",
+                     "last-column": "B",
+                   },
+                 ],
+                 decompose("xlsx/multi-sheets.xlsx").collect do |data|
+                   data.attributes.to_h.compact
+                 end)
   end
 end
