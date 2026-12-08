@@ -1,5 +1,15 @@
 # News
 
+## 1.0.7: 2026-12-09
+
+### Fixes
+
+  * Removed `size` from attributes.
+
+    * It's already available as a property of the extracted data.
+      So it isn't needed as an attribute. It caused a duplicated
+      `size` key error on formatting as JSON with json 3.0.0 or later.
+
 ## 1.0.6: 2019-06-13
 
 ### Improvements
