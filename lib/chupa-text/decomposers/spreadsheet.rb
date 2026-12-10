@@ -59,7 +59,9 @@ module ChupaText
             message << format_error.backtrace.join("\n")
             message
           end
-          return
+          raise InvalidDataError.new(data,
+                                     "#{format_error.class}: " +
+                                     "#{format_error.message}")
         end
 
         begin

@@ -51,7 +51,10 @@ Sheet3 - A2\tSheet3 - B2
 
     def test_xls_broken
       log = capture_log do
-        assert_equal([], decompose_body("xls/broken.xls"))
+        assert_raise_with_message(ChupaText::InvalidDataError,
+                                  /<Ole::Storage::FormatError: OLE2 signature is invalid>\z/) do
+          decompose_body("xls/broken.xls")
+        end
       end
       assert_equal([
                      [
