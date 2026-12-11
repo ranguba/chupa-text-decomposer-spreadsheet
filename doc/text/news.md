@@ -1,5 +1,13 @@
 # News
 
+## 1.0.8: 2026-12-11
+
+### Improvements
+
+  * Changed to raise `ChupaText::InvalidDataError` on invalid
+    xls. It was just logged. So callers couldn't distinguish it from
+    empty text.
+
 ## 1.0.7: 2026-12-09
 
 ### Fixes
